@@ -43,7 +43,7 @@ Distributed under the Apache 2.0 License. See LICENSE for more information.
 
 ### Author
 
-  * adiyn
+  * adiyn ₍ᐢ. .ᐢ₎ ₊˚⊹
 ### AI
   * overall < 10% ai maybe in some comments, i hate the win32 API bruh, plus it was like between 1 am and 7 am ok ? leave me alone bruh
   * unix part gonna be so much easier
