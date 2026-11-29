@@ -1,6 +1,6 @@
 # Huginn
 
-## How it works (the two .exe thing)
+## How it works (the two .exe thing) (☆ω☆)
 
 * **huginn_daemon.exe** : Start it once, forget it exists.
 * **huginn.exe** : the window. Shows you every open app with numbers, you press a number, done. You can also just double-click the tray icon.
