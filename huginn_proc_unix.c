@@ -1,11 +1,11 @@
 /// ₍ᐢ. .ᐢ₎ ₊˚⊹
-/// @file yalda_proc_unix.c
+/// @file huginn_proc_unix.c
 /// @brief Linux/Unix process scanner and Discord IPC socket stub.
 /// @author adiyn
 
 // TODO
 
-#include "yalda_connection.h"
+#include "huginn_connection.h"
 
 #ifdef __linux__
 

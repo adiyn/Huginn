@@ -1,21 +1,21 @@
 /// ₍ᐢ. .ᐢ₎ ₊˚⊹
-/// @file yalda_daemon.c
+/// @file huginn_daemon.c
 /// @brief Hidden tray daemon: Discord RPC presence + named-pipe IPC server.
 ///        Watches the active music app's window title and restarts the
 ///        presence timer on every track change.
 /// @author adiyn
 
-#include "yalda_connection.h"
+#include "huginn_connection.h"
 
 #ifdef _WIN32
 
-#define YALDA_PIPE_NAME  "\\\\.\\pipe\\yalda-ipc"
+#define HUGINN_PIPE_NAME "\\\\.\\pipe\\huginn-ipc"
 #define WM_TRAYICON      (WM_APP + 1)
 #define IDM_SHOW_TUI     1001
 #define IDM_QUIT         1002
 #define POLL_INTERVAL_MS 1000
 
-static const char YALDA_WND_CLASS[] = "YaldaDaemonWnd";
+static const char HUGINN_WND_CLASS[] = "HuginnDaemonWnd";
 
 static NOTIFYICONDATAA g_nid;
 static HWND g_hwnd = NULL;
@@ -84,8 +84,8 @@ static void push_presence_locked(const char* details, const char* appName,
 ///        stamps the track start time, and updates Discord RPC.
 static void apply_app_presence(const char* exeName)
 {
-    const YaldaAppEntry* entry = yaldaFindApp(exeName);
-    const char* cat = entry ? yaldaCategoryLabel(entry->category) : "other";
+    const HuginnAppEntry* entry = huginnFindApp(exeName);
+    const char* cat = entry ? huginnCategoryLabel(entry->category) : "other";
     bool isMusic = (entry && entry->category == CAT_MUSIC);
 
     char title[256] = "";
@@ -117,7 +117,7 @@ static void apply_app_presence(const char* exeName)
         g_titleStart = 0;
     }
 
-    const char* details = (title[0] != '\0') ? title : "Active via Yalda";
+    const char* details = (title[0] != '\0') ? title : "Active via Huginn";
     time_t start = (isMusic && g_titleStart != 0) ? g_titleStart : 0;
     push_presence_locked(details, exeName, coverUrl, start,
                          g_trackDurationSec, g_trackUrl);
@@ -134,7 +134,7 @@ static void clear_presence(void)
     g_trackDurationSec = 0;
     g_trackUrl[0] = '\0';
     g_titleStart = 0;
-    push_presence_locked("Idle", "Yalda", "", 0, 0, "");
+    push_presence_locked("Idle", "Huginn", "", 0, 0, "");
     LeaveCriticalSection(&g_stateLock);
 }
 
@@ -187,7 +187,7 @@ static DWORD WINAPI music_poll_thread(LPVOID arg)
     return 0;
 }
 
-/// @brief Builds the serialized STATUS payload expected by yalda_cli.
+/// @brief Builds the serialized STATUS payload expected by huginn_cli.
 static void build_status_response(char* out, size_t outSize)
 {
     char** procs = getProcsNames();
@@ -269,14 +269,15 @@ static void serve_client(HANDLE hPipe)
     }
 }
 
-/// @brief Named-pipe server thread using overlapped connects so quit events wake it.  (AI used here to understand how tf CreateNamedPipeA works and wtf PIPE_ACCESS_DUPLEX means)
+/// @brief Named-pipe server thread using overlapped connects so quit events wake it.
+/// (AI used here to understand how tf CreateNamedPipeA works and wtf PIPE_ACCESS_DUPLEX or any of the flags mean)
 static DWORD WINAPI pipe_server_thread(LPVOID arg)
 {
     (void)arg;
 
     while (WaitForSingleObject(g_quitEvent, 0) != WAIT_OBJECT_0) {
         HANDLE hPipe = CreateNamedPipeA(
-            YALDA_PIPE_NAME,
+            HUGINN_PIPE_NAME,
             PIPE_ACCESS_DUPLEX | FILE_FLAG_OVERLAPPED,
             PIPE_TYPE_MESSAGE | PIPE_READMODE_MESSAGE | PIPE_WAIT,
             PIPE_UNLIMITED_INSTANCES,
@@ -330,7 +331,7 @@ static DWORD WINAPI pipe_server_thread(LPVOID arg)
     return 0;
 }
 
-/// @brief Launches yalda.exe from the daemon's own directory (shows the TUI).
+/// @brief Launches huginn.exe from the daemon's own directory (shows the TUI).
 static void launch_tui(void)
 {
     char exeDir[MAX_PATH];
@@ -347,7 +348,7 @@ static void launch_tui(void)
     }
     *slash = '\0';
 
-    int n = snprintf(tuiPath, sizeof(tuiPath), "%s\\yalda.exe", exeDir);
+    int n = snprintf(tuiPath, sizeof(tuiPath), "%s\\huginn.exe", exeDir);
     if (n <= 0 || (size_t)n >= sizeof(tuiPath)) {
         return;
     }
@@ -371,7 +372,7 @@ static void show_tray_menu(void)
 
     AppendMenuA(menu, MF_STRING, IDM_SHOW_TUI, "Show TUI");
     AppendMenuA(menu, MF_SEPARATOR, 0, NULL);
-    AppendMenuA(menu, MF_STRING, IDM_QUIT, "Quit Yalda");
+    AppendMenuA(menu, MF_STRING, IDM_QUIT, "Quit Huginn");
 
     SetForegroundWindow(g_hwnd);
     TrackPopupMenu(menu, TPM_RIGHTBUTTON, pt.x, pt.y, 0, g_hwnd, NULL);
@@ -409,7 +410,7 @@ static LRESULT CALLBACK wnd_proc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lPar
     }
 }
 
-/// @brief GUI entry point for yalda_daemon.exe (no console window).  (AI used here)
+/// @brief GUI entry point for huginn_daemon.exe (no console window).  (AI used here)
 int WINAPI WinMain(HINSTANCE hInst, HINSTANCE hPrev, LPSTR cmdLine, int nShow)
 {
     (void)hPrev; (void)cmdLine; (void)nShow;
@@ -417,11 +418,11 @@ int WINAPI WinMain(HINSTANCE hInst, HINSTANCE hPrev, LPSTR cmdLine, int nShow)
     WNDCLASSA wc = {0};
     wc.lpfnWndProc   = wnd_proc;
     wc.hInstance     = hInst;
-    wc.lpszClassName = YALDA_WND_CLASS;
+    wc.lpszClassName = HUGINN_WND_CLASS;
     wc.hIcon         = LoadIconA(NULL, IDI_APPLICATION);
     RegisterClassA(&wc);
 
-    g_hwnd = CreateWindowExA(0, YALDA_WND_CLASS, "Yalda", 0, 0, 0, 0, 0,
+    g_hwnd = CreateWindowExA(0, HUGINN_WND_CLASS, "Huginn", 0, 0, 0, 0, 0,
                              HWND_MESSAGE, NULL, hInst, NULL);
     if (!g_hwnd) return EXIT_FAILURE;
 
@@ -432,7 +433,7 @@ int WINAPI WinMain(HINSTANCE hInst, HINSTANCE hPrev, LPSTR cmdLine, int nShow)
     g_nid.uFlags           = NIF_ICON | NIF_MESSAGE | NIF_TIP;
     g_nid.uCallbackMessage = WM_TRAYICON;
     g_nid.hIcon            = LoadIconA(NULL, IDI_APPLICATION);
-    lstrcpyA(g_nid.szTip, "Yalda RPC");
+    lstrcpyA(g_nid.szTip, "Huginn RPC");
     Shell_NotifyIconA(NIM_ADD, &g_nid);
 
     InitializeCriticalSection(&g_stateLock);

@@ -1,10 +1,10 @@
 /// ₍ᐢ. .ᐢ₎ ₊˚⊹
-/// @file yalda_proc_win32.c
+/// @file huginn_proc_win32.c
 /// @brief Win32 console helpers, visible-window process enumeration, window title reader,
 ///        iTunes Search API artwork fetcher, and Discord IPC client.
 /// @author adiyn
 
-#include "yalda_connection.h"
+#include "huginn_connection.h"
 
 #ifdef _WIN32
 
@@ -59,7 +59,7 @@ void RestoreConsole(void)
 bool isToBeIgnored(const char* name)
 {
     const char* ignored[] = {
-        "yalda_daemon.exe", "yalda.exe", "dis-rpC.exe", "app.exe", NULL
+        "huginn_daemon.exe", "huginn.exe", "dis-rpC.exe", "app.exe", NULL
     };
 
     for (int i = 0; ignored[i] != NULL; i++) {
@@ -73,7 +73,7 @@ bool isToBeIgnored(const char* name)
 /// @brief EnumWindows callback collecting deduplicated visible application executable names. also this sh** broken kinda idk
 static BOOL CALLBACK EnumWindowsFilter(HWND hwnd, LPARAM lParam)
 {
-    YaldaProcList* list = (YaldaProcList*)lParam;
+    HuginnProcList* list = (HuginnProcList*)lParam;
 
     if (!IsWindowVisible(hwnd)) return TRUE;
     LONG_PTR extendedStyle = GetWindowLongPtr(hwnd, GWL_EXSTYLE);
@@ -135,7 +135,7 @@ static BOOL CALLBACK EnumWindowsFilter(HWND hwnd, LPARAM lParam)
 /// @return Dynamically allocated, NULL-terminated array of executable name strings.
 char** getProcsNames(void)
 {
-    YaldaProcList list = { .names = NULL, .count = 0, .capacity = 0 };
+    HuginnProcList list = { .names = NULL, .count = 0, .capacity = 0 };
     EnumWindows(EnumWindowsFilter, (LPARAM)&list);
 
     char** finalNames = realloc(list.names, sizeof(char*) * (list.count + 1));
@@ -290,7 +290,7 @@ bool fetchItunesMetadata(const char* queryUtf8,
     wchar_t pathW[768];
     MultiByteToWideChar(CP_UTF8, 0, pathA, -1, pathW, 768);
 
-    HINTERNET hSession = WinHttpOpen(L"YaldaRPC/1.0",
+    HINTERNET hSession = WinHttpOpen(L"HuginnRPC/1.0",
                                      WINHTTP_ACCESS_TYPE_DEFAULT_PROXY,
                                      WINHTTP_NO_PROXY_NAME,
                                      WINHTTP_NO_PROXY_BYPASS, 0);
@@ -544,7 +544,7 @@ bool UpdatePresence(HANDLE hPipe, const char* details, const char* appName,
     json_escape(trackUrl ? trackUrl : "", escTrackUrl, sizeof(escTrackUrl));
 
     /* Discreet static hover text instead of the exe name */
-    const char* largeText = "Yalda - discord RPC by @adiyn";
+    const char* largeText = "Huginn - discord RPC by @adiyn";
 
     /* Timer block: start + end -> Discord shows remaining track time. */
     char tsBlock[96] = "";

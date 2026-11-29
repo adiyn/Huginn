@@ -1,10 +1,10 @@
 /// ₍ᐢ. .ᐢ₎ ₊˚⊹
-/// @file yalda_connection.h
-/// @brief Shared types, ANSI styles, TUI helpers, and platform IPC declarations for Yalda.
+/// @file huginn_connection.h
+/// @brief Shared types, ANSI styles, TUI helpers, and platform IPC declarations for Huginn.
 /// @author adiyn
 
-#ifndef YALDA_CONNECTION_H
-#define YALDA_CONNECTION_H
+#ifndef HUGINN_CONNECTION_H
+#define HUGINN_CONNECTION_H
 
 #define DIS_APP_ID      "1143261501633867846"
 #define MAX_BUFFER_SIZE 4096
@@ -32,27 +32,27 @@ typedef enum {
     CAT_MUSIC,
     CAT_CODE,
     CAT_WORK
-} YaldaCategory;
+} HuginnCategory;
 
 /// @brief Maps an executable name to a fallback Discord asset key and category.
 typedef struct {
     const char* exe;
     const char* asset;
-    YaldaCategory category;
-} YaldaAppEntry;
+    HuginnCategory category;
+} HuginnAppEntry;
 
 /// @brief Dynamic array used while collecting deduplicated process names.
 typedef struct {
     char** names;
     size_t count;
     size_t capacity;
-} YaldaProcList;
+} HuginnProcList;
 
-/* Shared TUI & database helpers (src/yalda_tui.c) */
+/* Shared TUI & database helpers (src/huginn_tui.c) */
 void showLogo(void);
 void showTuiFrame(const char* activeApp, const char* activeCat, const char* statusMsg, char** procs);
-const char* yaldaCategoryLabel(YaldaCategory cat);
-const YaldaAppEntry* yaldaFindApp(const char* exeName);
+const char* huginnCategoryLabel(HuginnCategory cat);
+const HuginnAppEntry* huginnFindApp(const char* exeName);
 const char* appNameToAssetName(const char* appName);
 
 /* Platform process scanner */
@@ -147,4 +147,4 @@ bool UpdatePresence(HANDLE hPipe, const char* details, const char* appName,
                     const char* trackUrl, char* errOut, size_t errSize);
 
 #endif /* __linux__ / _WIN32 */
-#endif /* YALDA_CONNECTION_H */
+#endif /* HUGINN_CONNECTION_H */

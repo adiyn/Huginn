@@ -1,17 +1,12 @@
-# welcome to yalda ! 
+# Huginn
 
-A lightweight Rich Presence app in pure C (win32 handles and unix sockets) and fully CLI.
-It looks at the apps running on your system and lets you pick one to show off on your Discord profile.
-It reads data from the window titles, grabs album art for music players, and counts through the song. Might do more in the future.
+## How it works (the two .exe thing) (☆ω☆)
 
-## How it works (the two .exe thing)
-
-* **yalda_daemon.exe** : the engine. Runs hidden in your system tray and does all the work (talking to Discord, fetching album art, watching window titles). Start it once, forget it exists.
-* **yalda.exe** : the window. Shows you every open app with numbers, you press a number, done. You can also just double-click the tray icon.
+* **huginn_daemon.exe** : Start it once, forget it exists.
+* **huginn.exe** : the window. Shows you every open app with numbers, you press a number, done. You can also just double-click the tray icon.
 
 ## Features
 
-* **Cross-Platform (Mac, Linux & Windows machines)**
 * *Unix part isn't done yet* <(＿　＿)>
 * music mode: album art (from iTunes) & a song timer
 * notices when the song changes all by itself
@@ -27,25 +22,24 @@ It reads data from the window titles, grabs album art for music players, and cou
   **Requirements for windows :** I recommend [w64devkit](https://github.com/skeeto/w64devkit) but ig u can do whatever u want (￣▽￣)
 
   ```bash
-    > git clone https://codeberg.org/adiyn/easy-rich-presence.git
-    > cd easy-rich-presence
+    > git clone https://github.com/adiyn/Huginn Huginn/
+    > cd Huginn
     > make
   ```
 
 ### Roadmap
- * linux version (todo)
- * pause detection (todo)
- * go outside (todo)
+ * fix timer not updating
+ * fix parsing of window / itunes request fallback to other api if inacurate
+ * unix version (todo)
 
 ### License
 
-Distributed under the Apache 2.0 License. See LICENSE for more information.
+See LICENSE for more information.
 
 ### Author
 
-  * adiyn ₍ᐢ. .ᐢ₎ ₊˚⊹
+  * adiyn
 ### AI
-  * overall < 10% ai maybe in some comments, i hate the win32 API bruh, plus it was like between 1 am and 7 am ok ? leave me alone bruh
-  * unix part gonna be so much easier
+  * used for debugging and learning the Win32 C/C++ API
 
 # ₍ᐢ. .ᐢ₎ ₊˚⊹

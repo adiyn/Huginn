@@ -1,12 +1,12 @@
 /// ₍ᐢ. .ᐢ₎ ₊˚⊹ by @adiyn
-/// @file yalda_tui.c
-/// @brief Terminal UI rendering, YALDA ASCII banner, and application lookup helpers.
+/// @file huginn_tui.c
+/// @brief Terminal UI rendering, HUGINN ASCII banner, and application lookup helpers.
 /// @author adiyn
 
-#include "yalda_connection.h"
+#include "huginn_connection.h"
 
 /// @brief Known applications database used for category and Discord asset resolution.
-static const YaldaAppEntry YALDA_APPS[] = {
+static const HuginnAppEntry HUGINN_APPS[] = {
     { "qobuz.exe",        "qobuz",   CAT_MUSIC   },
     { "qobuz",            "qobuz",   CAT_MUSIC   },
     { "firefox.exe",      "firefox", CAT_BROWSER },
@@ -19,12 +19,12 @@ static const YaldaAppEntry YALDA_APPS[] = {
     { "sublime_text.exe", "sublime", CAT_CODE    },
 };
 
-static const size_t YALDA_APPS_COUNT = sizeof(YALDA_APPS) / sizeof(YALDA_APPS[0]);
+static const size_t HUGINN_APPS_COUNT = sizeof(HUGINN_APPS) / sizeof(HUGINN_APPS[0]);
 
-/// @brief Converts a YaldaCategory enum value into a display string.
+/// @brief Converts a HuginnCategory enum value into a display string.
 /// @param cat The category enum value.
 /// @return Lowercase category label.
-const char* yaldaCategoryLabel(YaldaCategory cat)
+const char* huginnCategoryLabel(HuginnCategory cat)
 {
     switch (cat) {
         case CAT_BROWSER: return "browser";
@@ -37,20 +37,20 @@ const char* yaldaCategoryLabel(YaldaCategory cat)
 
 /// @brief Searches the known application table for a matching executable name.
 /// @param exeName Executable name to match (case-insensitive).
-/// @return Matching YaldaAppEntry pointer, or NULL if unknown.
-const YaldaAppEntry* yaldaFindApp(const char* exeName)
+/// @return Matching HuginnAppEntry pointer, or NULL if unknown.
+const HuginnAppEntry* huginnFindApp(const char* exeName)
 {
     if (!exeName || exeName[0] == '\0') {
         return NULL;
     }
 
-    for (size_t i = 0; i < YALDA_APPS_COUNT; i++) {
+    for (size_t i = 0; i < HUGINN_APPS_COUNT; i++) {
 #ifdef _WIN32
-        if (_stricmp(exeName, YALDA_APPS[i].exe) == 0) {
+        if (_stricmp(exeName, HUGINN_APPS[i].exe) == 0) {
 #else
-        if (strcasecmp(exeName, YALDA_APPS[i].exe) == 0) {
+        if (strcasecmp(exeName, HUGINN_APPS[i].exe) == 0) {
 #endif
-            return &YALDA_APPS[i];
+            return &HUGINN_APPS[i];
         }
     }
     return NULL;
@@ -61,20 +61,20 @@ const YaldaAppEntry* yaldaFindApp(const char* exeName)
 /// @return Discord asset string identifier.
 const char* appNameToAssetName(const char* appName)
 {
-    const YaldaAppEntry* entry = yaldaFindApp(appName);
+    const HuginnAppEntry* entry = huginnFindApp(appName);
     return entry ? entry->asset : "default";
 }
 
-/// @brief Prints the YALDA ASCII banner to stdout.
+/// @brief Prints the HUGINN ASCII banner to stdout.
 void showLogo(void)
 {
     printf("\n");
-    printf("  %s██    ██  █████  ██      ██████   █████%s\n", KBOLD KBLU, KNRM);
-    printf("  %s ██  ██  ██   ██ ██      ██   ██ ██   ██%s\n", KBOLD KBLU, KNRM);
-    printf("  %s  ████   ███████ ██      ██   ██ ███████%s\n", KBOLD KBLU, KNRM);
-    printf("  %s   ██    ██   ██ ██      ██   ██ ██   ██%s\n", KBOLD KBLU, KNRM);
-    printf("  %s   ██    ██   ██ ███████ ██████  ██   ██%s\n", KBOLD KBLU, KNRM);
-    printf("  %s(o.o) Yalda RPC & Process Classifier%s\n\n", KDIM, KNRM);
+    printf("  %s██   ██ ██    ██  ██████  ██ ███    ██ ███    ██%s\n", KBOLD KBLU, KNRM);
+    printf("  %s██   ██ ██    ██ ██       ██ ████   ██ ████   ██%s\n", KBOLD KBLU, KNRM);
+    printf("  %s███████ ██    ██ ██   ███ ██ ██ ██  ██ ██ ██  ██%s\n", KBOLD KBLU, KNRM);
+    printf("  %s██   ██ ██    ██ ██    ██ ██ ██  ██ ██ ██  ██ ██%s\n", KBOLD KBLU, KNRM);
+    printf("  %s██   ██  ██████   ██████  ██ ██   ████ ██   ████%s\n", KBOLD KBLU, KNRM);
+    printf("  %s(o.o) Huginn RPC & Process Classifier%s\n\n", KDIM, KNRM);
 }
 
 /// @brief Prints a single box-bordered line padded cleanly to a fixed inner width.
@@ -154,8 +154,8 @@ void showTuiFrame(const char* activeApp,
         print_box_line(W, "No processes scanned yet.", KDIM "No processes scanned yet." KNRM);
     } else {
         for (int i = 0; i < 9 && procs[i] != NULL; i++) {
-            const YaldaAppEntry* entry = yaldaFindApp(procs[i]);
-            const char* cat = entry ? yaldaCategoryLabel(entry->category) : "other";
+            const HuginnAppEntry* entry = huginnFindApp(procs[i]);
+            const char* cat = entry ? huginnCategoryLabel(entry->category) : "other";
             snprintf(plainBuf, sizeof(plainBuf), "[%d] %-26.26s (%s)", i + 1, procs[i], cat);
             snprintf(styleBuf, sizeof(styleBuf), "[%d] %-26.26s %s(%s)%s",
                      i + 1, procs[i], KDIM, cat, KNRM);

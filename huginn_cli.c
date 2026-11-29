@@ -1,21 +1,21 @@
 /// ₍ᐢ. .ᐢ₎ ₊˚⊹
-/// @file yalda_cli.c
-/// @brief Interactive TUI and CLI client for the Yalda background daemon.
-///        Run `yalda` for the live TUI, `yalda status` for a one-shot dump,
-///        or `yalda quit` to stop the daemon.
+/// @file huginn_cli.c
+/// @brief Interactive TUI and CLI client for the Huginn background daemon.
+///        Run `huginn` for the live TUI, `huginn status` for a one-shot dump,
+///        or `huginn quit` to stop the daemon.
 /// @author adiyn
 
-#include "yalda_connection.h"
+#include "huginn_connection.h"
 
 #ifdef _WIN32
 
-#define YALDA_PIPE_NAME "\\\\.\\pipe\\yalda-ipc"
+#define HUGINN_PIPE_NAME "\\\\.\\pipe\\huginn-ipc"
 
 /// @brief Sends a command to the daemon over the named pipe and reads its response.
 static bool daemon_request(const char* cmd, char* respBuf, size_t respSize)
 {
     HANDLE hPipe = CreateFileA(
-        YALDA_PIPE_NAME,
+        HUGINN_PIPE_NAME,
         GENERIC_READ | GENERIC_WRITE,
         0, NULL, OPEN_EXISTING, 0, NULL
     );
@@ -78,29 +78,29 @@ static void render_from_response(char* resp)
 static void hide_tui(void)
 {
     printf("\033[3J\033[H\033[2J");
-    printf(KDIM "Yalda hidden — the daemon keeps running in the background.\n"
+    printf(KDIM "Huginn hidden — the daemon keeps running in the background.\n"
                 "Press any key to show the TUI again..." KNRM "\n");
     fflush(stdout);
     _getch();
 }
 
-/// @brief Entry point for `yalda.exe`.
+/// @brief Entry point for `huginn.exe`.
 int main(int argc, char** argv)
 {
     char resp[MAX_BUFFER_SIZE] = {0};
 
     if (argc >= 2 && _stricmp(argv[1], "quit") == 0) {
         if (daemon_request("QUIT", resp, sizeof(resp))) {
-            printf("Yalda daemon stopped.\n");
+            printf("Huginn daemon stopped.\n");
             return EXIT_SUCCESS;
         }
-        fprintf(stderr, "Yalda daemon is not running.\n");
+        fprintf(stderr, "Huginn daemon is not running.\n");
         return EXIT_FAILURE;
     }
 
     if (argc >= 2 && _stricmp(argv[1], "status") == 0) {
         if (!daemon_request("STATUS", resp, sizeof(resp))) {
-            fprintf(stderr, "Yalda daemon is not running. Start `yalda_daemon.exe` first.\n");
+            fprintf(stderr, "Huginn daemon is not running. Start `huginn_daemon.exe` first.\n");
             return EXIT_FAILURE;
         }
         printf("%s", resp);
@@ -111,7 +111,7 @@ int main(int argc, char** argv)
     atexit(RestoreConsole);
 
     if (!daemon_request("STATUS", resp, sizeof(resp))) {
-        fprintf(stderr, "Yalda daemon is not running. Start `yalda_daemon.exe` first.\n");
+        fprintf(stderr, "Huginn daemon is not running. Start `huginn_daemon.exe` first.\n");
         return EXIT_FAILURE;
     }
 
@@ -125,19 +125,19 @@ int main(int argc, char** argv)
             hide_tui();
         } else if (ch == 'r' || ch == 'R') {
             if (!daemon_request("STATUS", resp, sizeof(resp))) {
-                fprintf(stderr, "\nLost connection to the Yalda daemon.\n");
+                fprintf(stderr, "\nLost connection to the Huginn daemon.\n");
                 break;
             }
         } else if (ch == 'c' || ch == 'C') {
             if (!daemon_request("CLEAR", resp, sizeof(resp))) {
-                fprintf(stderr, "\nLost connection to the Yalda daemon.\n");
+                fprintf(stderr, "\nLost connection to the Huginn daemon.\n");
                 break;
             }
         } else if (ch >= '1' && ch <= '9') {
             char cmd[32];
             snprintf(cmd, sizeof(cmd), "SELECT:%d", ch - '1');
             if (!daemon_request(cmd, resp, sizeof(resp))) {
-                fprintf(stderr, "\nLost connection to the Yalda daemon.\n");
+                fprintf(stderr, "\nLost connection to the Huginn daemon.\n");
                 break;
             }
         }
