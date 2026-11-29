@@ -270,7 +270,7 @@ static void serve_client(HANDLE hPipe)
 }
 
 /// @brief Named-pipe server thread using overlapped connects so quit events wake it.
-/// (AI used here to understand how tf CreateNamedPipeA works and wtf PIPE_ACCESS_DUPLEX or any of the flags mean)
+/// (AI used here to understand wtf PIPE_ACCESS_DUPLEX or any of the flags mean)
 static DWORD WINAPI pipe_server_thread(LPVOID arg)
 {
     (void)arg;
