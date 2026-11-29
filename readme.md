@@ -40,6 +40,6 @@ See LICENSE for more information.
 
   * adiyn
 ### AI
-  * used for debugging and understanding the Win32 C/C++ API, so there's like 2 or 3 functions i made with AI here (pls don't hate me)
+  * used to understand the Win32 C/C++ API
 
 # ₍ᐢ. .ᐢ₎ ₊˚⊹
