@@ -1,4 +1,4 @@
-# welcome to yalda ! 
+# welcome to Huginn ! 
 
 A lightweight Rich Presence app in pure C (win32 handles and unix sockets) and fully CLI.
 It looks at the apps running on your system and lets you pick one to show off on your Discord profile.
@@ -6,8 +6,8 @@ It reads data from the window titles, grabs album art for music players, and cou
 
 ## How it works (the two .exe thing)
 
-* **yalda_daemon.exe** : the engine. Runs hidden in your system tray and does all the work (talking to Discord, fetching album art, watching window titles). Start it once, forget it exists.
-* **yalda.exe** : the window. Shows you every open app with numbers, you press a number, done. You can also just double-click the tray icon.
+* **huginn_daemon.exe** : the engine. Runs hidden in your system tray and does all the work (talking to Discord, fetching album art, watching window titles). Start it once, forget it exists.
+* **huginn.exe** : the window. Shows you every open app with numbers, you press a number, done. You can also just double-click the tray icon.
 
 ## Features
 
@@ -45,6 +45,6 @@ Distributed under the Apache 2.0 License. See LICENSE for more information.
 
   * adiyn
 ### AI
-  * overall < 5% ai ? I had issues with understanding how named pipes worked and the flags, I have no idea who came up with these names but zamn...
+  * used for debugging and learning the Win32 C/C++ API
 
 # ₍ᐢ. .ᐢ₎ ₊˚⊹
