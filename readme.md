@@ -15,7 +15,7 @@
 ## Installation
 
 ### Pre-compiled
- * check releases (～￣▽￣)～
+ * check [releases](https://github.com/adiyn/Huginn/releases) (～￣▽￣)～
 
 ## Building from source
 
